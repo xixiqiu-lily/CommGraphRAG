@@ -1,0 +1,58 @@
+# =========================
+# Python cache
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# =========================
+# Environment / secrets
+# =========================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# =========================
+# Local data
+# =========================
+data/uploads/
+data/parsed/
+data/tmp/
+data/cache/
+data/evaluation/*.csv
+
+# keep directory structure
+!data/.gitkeep
+!data/uploads/.gitkeep
+!data/parsed/.gitkeep
+!data/evaluation/.gitkeep
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# IDE / OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# =========================
+# Large model files
+# =========================
+*.pt
+*.pth
+*.bin
+*.onnx
+*.safetensors

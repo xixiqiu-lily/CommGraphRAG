@@ -1,0 +1,97 @@
+from typing import Any
+
+from pymilvus import Collection, CollectionSchema, DataType, FieldSchema, connections, utility
+
+from comm_graphrag.core.config import get_settings
+from comm_graphrag.services.chunker import TextChunk
+
+
+class MilvusStore:
+    def __init__(self):
+        self.settings = get_settings()
+        connections.connect(
+            alias="default",
+            host=self.settings.milvus_host,
+            port=str(self.settings.milvus_port),
+        )
+        self.collection = self._ensure_collection()
+
+    def _ensure_collection(self) -> Collection:
+        name = self.settings.milvus_collection
+
+        if utility.has_collection(name):
+            collection = Collection(name)
+            collection.load()
+            return collection
+
+        fields = [
+            FieldSchema(name="pk", dtype=DataType.INT64, is_primary=True, auto_id=True),
+            FieldSchema(name="chunk_id", dtype=DataType.VARCHAR, max_length=128),
+            FieldSchema(name="document_id", dtype=DataType.VARCHAR, max_length=128),
+            FieldSchema(name="filename", dtype=DataType.VARCHAR, max_length=512),
+            FieldSchema(name="text", dtype=DataType.VARCHAR, max_length=8192),
+            FieldSchema(
+                name="embedding",
+                dtype=DataType.FLOAT_VECTOR,
+                dim=self.settings.embedding_dim,
+            ),
+        ]
+
+        schema = CollectionSchema(
+            fields=fields,
+            description="Communication domain document chunks",
+        )
+
+        collection = Collection(name=name, schema=schema)
+        collection.create_index(
+            field_name="embedding",
+            index_params={
+                "metric_type": "IP",
+                "index_type": "HNSW",
+                "params": {"M": 16, "efConstruction": 200},
+            },
+        )
+        collection.load()
+        return collection
+
+    def upsert_chunks(self, chunks: list[TextChunk], embeddings: list[list[float]]) -> None:
+        if not chunks:
+            return
+
+        self.collection.insert(
+            [
+                [c.chunk_id for c in chunks],
+                [c.document_id for c in chunks],
+                [c.filename for c in chunks],
+                [c.text[:7900] for c in chunks],
+                embeddings,
+            ]
+        )
+        self.collection.flush()
+        self.collection.load()
+
+    def search(self, query_embedding: list[float], top_k: int = 5) -> list[dict[str, Any]]:
+        results = self.collection.search(
+            data=[query_embedding],
+            anns_field="embedding",
+            param={"metric_type": "IP", "params": {"ef": 64}},
+            limit=top_k,
+            output_fields=["chunk_id", "document_id", "filename", "text"],
+        )
+
+        hits: list[dict[str, Any]] = []
+
+        for hit in results[0]:
+            entity = hit.entity
+
+            item = {
+                "chunk_id": entity.get("chunk_id"),
+                "document_id": entity.get("document_id"),
+                "filename": entity.get("filename"),
+                "text": entity.get("text"),
+                "score": float(hit.score),
+            }
+
+            hits.append(item)
+
+        return hits
