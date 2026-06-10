@@ -1,3 +1,7 @@
+import json
+import re
+from typing import Any
+
 from openai import OpenAI
 
 from comm_graphrag.core.config import get_settings
@@ -31,3 +35,54 @@ class LLMClient:
             temperature=0.2,
         )
         return response.choices[0].message.content or ""
+
+    def extract_triples(self, text: str, max_triples: int = 8) -> list[dict[str, Any]]:
+        """LLM-assisted entity-relation triple extraction.
+
+        Returns a list of JSON-like triples:
+        {source, source_type, relation, target, target_type, evidence}
+        If no API key or parsing fails, returns [].
+        """
+        if not self.enabled or self.client is None:
+            return []
+        system_prompt = (
+            "你是无线通信知识图谱三元组抽取器。"
+            "只从用户给出的文本中抽取事实，不要编造。"
+            "实体类型限定为 METRIC、RESOURCE、NETWORK_ENTITY、TECHNOLOGY、ALGORITHM、CHANNEL_MODEL、STANDARD、CONSTRAINT、OBJECTIVE。"
+            "关系名使用英文 snake_case，例如 affects、computed_from、allocated_to、interferes_with、part_of、optimized_by、constrained_by。"
+            "只输出 JSON 数组，不要输出解释。"
+        )
+        user_prompt = f"""
+请从以下文本抽取最多 {max_triples} 个通信领域知识图谱三元组。
+字段：source, source_type, relation, target, target_type, evidence。
+evidence 必须是原文中的短证据片段。
+
+文本：
+{text[:3200]}
+""".strip()
+        try:
+            response = self.client.chat.completions.create(
+                model=self.settings.chat_model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.0,
+            )
+            content = response.choices[0].message.content or "[]"
+            return self._parse_json_array(content)[:max_triples]
+        except Exception:
+            return []
+
+    @staticmethod
+    def _parse_json_array(content: str) -> list[dict[str, Any]]:
+        content = content.strip()
+        content = re.sub(r"^```(?:json)?\s*", "", content)
+        content = re.sub(r"\s*```$", "", content)
+        match = re.search(r"\[.*\]", content, flags=re.S)
+        if match:
+            content = match.group(0)
+        data = json.loads(content)
+        if not isinstance(data, list):
+            return []
+        return [x for x in data if isinstance(x, dict)]

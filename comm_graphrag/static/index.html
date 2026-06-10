@@ -18,18 +18,22 @@
     select, input[type="file"] { padding:8px; border:1px solid #d1d5db; border-radius:10px; background:white; }
     button { padding:10px 12px; border:none; border-radius:10px; background:#2563eb; color:white; font-weight:600; cursor:pointer; }
     button.secondary { background:#4b5563; }
+    button.warning { background:#7c3aed; }
     button:hover { opacity:.92; }
     pre { white-space:pre-wrap; background:#0b1020; color:#d1e7ff; padding:12px; border-radius:10px; max-height:360px; overflow:auto; }
     #graph { width:100%; height:560px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .hint { color:#6b7280; font-size:13px; line-height:1.5; }
     .source { border-left:4px solid #3b82f6; padding-left:10px; margin:12px 0; font-size:13px; }
+    table { border-collapse: collapse; width:100%; font-size:13px; }
+    th, td { border:1px solid #e5e7eb; padding:7px; vertical-align:top; }
+    th { background:#f3f4f6; }
   </style>
 </head>
 <body>
   <header>
-    <h1>CommGraphRAG · 通信知识问答系统 MVP</h1>
-    <p>PDF 解析 · Milvus 向量检索 · Neo4j 知识图谱 · GraphRAG 问答 · Vector RAG 对比</p>
+    <h1>CommGraphRAG · 通信知识问答系统 MVP+</h1>
+    <p>PDF 去重 · Milvus 向量检索 · Neo4j 知识图谱 · 规则+LLM三元组抽取 · GraphRAG / Vector RAG 评测</p>
   </header>
   <main>
     <section>
@@ -37,13 +41,13 @@
         <h2>1. 上传通信 PDF</h2>
         <input id="pdf" type="file" accept="application/pdf" />
         <button onclick="uploadPdf()">上传并构建索引</button>
-        <p class="hint">建议先用 3GPP 文档、无线通信教材章节、SCI 论文或专利 PDF。扫描版 PDF 请配置 MinerU/OCR。</p>
+        <p class="hint">同一 PDF 内容重复上传会自动跳过，不会重复写入 Milvus 和 Neo4j。扫描版 PDF 请配置 MinerU/OCR。</p>
         <pre id="uploadResult">等待上传...</pre>
       </div>
 
       <div class="card" style="margin-top:18px;">
         <h2>2. 问答 / 对比</h2>
-        <textarea id="question">SINR、干扰和无线资源分配目标函数之间是什么关系？</textarea>
+        <textarea id="question">SINR、干扰、功率控制和资源分配目标函数之间是什么关系？</textarea>
         <div class="row">
           <select id="mode">
             <option value="graph">GraphRAG</option>
@@ -58,6 +62,24 @@
         <button onclick="ask()">提问</button>
         <button class="secondary" onclick="compare()">GraphRAG vs Vector RAG 对比</button>
       </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>3. 小型评测集</h2>
+        <p class="hint">内置 20 个通信问答样例。运行后会返回关键词覆盖率，并在后端保存 CSV 人工评分表。</p>
+        <div class="row">
+          <select id="evalLimit">
+            <option value="5">前 5 题</option>
+            <option value="10">前 10 题</option>
+            <option value="20" selected>20 题</option>
+          </select>
+          <select id="evalTopk">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+          </select>
+        </div>
+        <button class="warning" onclick="runEval()">运行 GraphRAG vs Vector RAG 评测</button>
+        <pre id="evalSummary">等待评测...</pre>
+      </div>
     </section>
 
     <section>
@@ -65,6 +87,11 @@
         <h2>回答结果</h2>
         <pre id="answer">等待提问...</pre>
         <div id="sources"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>评测结果</h2>
+        <div id="evalTable" class="hint">还未运行评测。</div>
       </div>
 
       <div class="card" style="margin-top:18px;">
@@ -81,7 +108,7 @@ async function uploadPdf() {
   if (!fileInput.files.length) { alert('请先选择 PDF'); return; }
   const formData = new FormData();
   formData.append('file', fileInput.files[0]);
-  document.getElementById('uploadResult').textContent = '处理中：解析 PDF、分块、向量入库、抽取实体关系、写入 Neo4j...';
+  document.getElementById('uploadResult').textContent = '处理中：解析 PDF、分块、向量入库、规则+LLM抽取实体关系、写入 Neo4j...';
   const res = await fetch('/api/documents/upload', { method:'POST', body: formData });
   const data = await res.json();
   document.getElementById('uploadResult').textContent = JSON.stringify(data, null, 2);
@@ -91,7 +118,7 @@ async function uploadPdf() {
 function renderSources(sources) {
   const box = document.getElementById('sources');
   box.innerHTML = '<h3>检索来源</h3>' + (sources || []).map(s =>
-    `<div class="source"><b>${s.filename}</b> · score=${Number(s.score).toFixed(4)}<br>${escapeHtml(s.text.slice(0, 360))}...</div>`
+    `<div class="source"><b>${s.filename}</b> · score=${Number(s.score).toFixed(4)}<br>${escapeHtml((s.text || '').slice(0, 360))}...</div>`
   ).join('');
 }
 
@@ -122,8 +149,35 @@ async function compare() {
   renderSources(data.graph?.sources || []);
 }
 
+async function runEval() {
+  const limit = Number(document.getElementById('evalLimit').value);
+  const topk = Number(document.getElementById('evalTopk').value);
+  document.getElementById('evalSummary').textContent = '评测运行中：会调用多次 LLM，可能需要几十秒...';
+  const res = await fetch(`/api/evaluation/run?limit=${limit}&top_k=${topk}`, { method:'POST' });
+  const data = await res.json();
+  if (!data.rows) {
+    document.getElementById('evalSummary').textContent = JSON.stringify(data, null, 2);
+    return;
+  }
+  const avgVector = avg(data.rows.map(r => r.vector_keyword_score));
+  const avgGraph = avg(data.rows.map(r => r.graph_keyword_score));
+  document.getElementById('evalSummary').textContent = `完成 ${data.total} 题。CSV 报告已保存到 data/evaluation/graphrag_vector_eval_report.csv\nVector 平均关键词覆盖率：${avgVector.toFixed(3)}\nGraphRAG 平均关键词覆盖率：${avgGraph.toFixed(3)}`;
+  document.getElementById('evalTable').innerHTML = renderEvalTable(data.rows);
+}
+
+function renderEvalTable(rows) {
+  return `<table><thead><tr><th>ID</th><th>类别</th><th>问题</th><th>Vector</th><th>Graph</th><th>图谱扩展数</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.id}</td><td>${escapeHtml(r.category)}</td><td>${escapeHtml(r.question)}</td><td>${Number(r.vector_keyword_score).toFixed(2)}</td><td>${Number(r.graph_keyword_score).toFixed(2)}</td><td>${r.graph_context_count}</td></tr>`).join('') +
+    `</tbody></table>`;
+}
+
+function avg(values) {
+  if (!values.length) return 0;
+  return values.reduce((a,b)=>a+Number(b),0) / values.length;
+}
+
 async function loadGraph() {
-  const res = await fetch('/api/graph/snapshot?limit=160');
+  const res = await fetch('/api/graph/snapshot?limit=180');
   const data = await res.json();
   const container = document.getElementById('graph');
   const nodes = new vis.DataSet((data.nodes || []).map(n => ({ id:n.id, label:String(n.label).slice(0,30), group:n.group })));
@@ -141,7 +195,7 @@ async function loadGraph() {
 }
 
 function escapeHtml(str) {
-  return str.replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  return String(str).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 }
 
 loadGraph();

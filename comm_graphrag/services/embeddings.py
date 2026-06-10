@@ -4,47 +4,39 @@ import re
 
 import numpy as np
 
+from comm_graphrag.core.config import get_settings
+
 
 class EmbeddingService:
-    """
-    Lightweight local embedding fallback.
+    """Lightweight local embedding fallback.
 
-    This version does not need HuggingFace or GPU.
-    It uses a hashing trick to convert text into fixed-length vectors.
-    It is enough for MVP demos:
-    - PDF chunks can be embedded
-    - Milvus can store/search vectors
-    - GraphRAG pipeline can run end-to-end
+    MVP 阶段默认使用 hashing trick 生成固定长度向量：
+    - 不依赖 HuggingFace 网络下载；
+    - 不需要 GPU；
+    - 能保证 PDF 分块、Milvus 入库、向量检索、GraphRAG 闭环可运行。
 
-    Later you can replace it with SentenceTransformer or an API embedding model.
+    真实部署时可替换成 BGE / Sentence-BERT / OpenAI / 火山 embedding。
     """
 
-    def __init__(self, dim: int = 384):
-        self.dim = dim
+    def __init__(self, dim: int | None = None):
+        self.dim = dim or get_settings().embedding_dim
 
     def _tokenize(self, text: str) -> list[str]:
         text = text.lower()
-        tokens = re.findall(r"[a-zA-Z0-9_\-\+\./]+|[\u4e00-\u9fff]", text)
-        return tokens
+        return re.findall(r"[a-zA-Z0-9_\-\+\./]+|[\u4e00-\u9fff]", text)
 
     def encode(self, texts: list[str]) -> list[list[float]]:
-        vectors = []
-
+        vectors: list[list[float]] = []
         for text in texts:
             vec = np.zeros(self.dim, dtype="float32")
-            tokens = self._tokenize(text)
-
-            for token in tokens:
+            for token in self._tokenize(text):
                 digest = hashlib.md5(token.encode("utf-8")).hexdigest()
                 idx = int(digest, 16) % self.dim
                 vec[idx] += 1.0
-
             norm = np.linalg.norm(vec)
             if norm > 0:
                 vec = vec / norm
-
             vectors.append(vec.tolist())
-
         return vectors
 
 

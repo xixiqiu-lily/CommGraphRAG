@@ -1,0 +1,11 @@
+id,category,question,expected_keywords,expected_graph_entities,vector_keyword_score,graph_keyword_score,human_score_vector_1_to_5,human_score_graph_1_to_5,human_comment
+Q01,SINR,"SINR、干扰和噪声之间是什么关系？","SINR;干扰;噪声;分母","SINR;interference;noise",,,,,
+Q02,Resource Allocation,"无线资源分配目标函数通常和哪些约束有关？","目标函数;加权和速率;功率上限;QoS;信道","objective function;QoS;resource allocation",,,,,
+Q03,PRB,"PRB 或 RB 在 5G NR 资源调度中表示什么？","PRB;RB;资源块;调度;频域","PRB;RB;5G;NR",,,,,
+Q04,QoS,"QoS 约束如何影响信道分配和功率控制？","QoS;最低速率;功率控制;信道分配;约束","QoS;power control;channel allocation",,,,,
+Q05,MIMO,"MIMO、波束赋形和链路容量之间有什么关系？","MIMO;波束赋形;容量;链路","MIMO;beamforming;capacity",,,,,
+Q06,Interference Coordination,"同频干扰为什么会影响频谱效率？","同频干扰;SINR;频谱效率;速率","co-channel interference;SINR;spectral efficiency",,,,,
+Q07,Network Slicing,"网络切片中的 eMBB、URLLC、mMTC 业务需求有何不同？","eMBB;URLLC;mMTC;速率;时延;连接","eMBB;URLLC;mMTC;network slicing",,,,,
+Q08,Channel Model,"路径损耗、阴影衰落和小尺度衰落分别描述什么？","路径损耗;阴影衰落;小尺度衰落;信道增益","path loss;shadowing;small-scale fading",,,,,
+Q09,3GPP,"3GPP NR 文档通常会涉及哪些物理层和无线资源管理内容？","3GPP;NR;物理层;资源管理;调度","3GPP;NR;TS 38.211;TS 38.214",,,,,
+Q10,Optimization,"为什么联合信道分配和功率控制常被建模为 MINLP 或 NP-hard 问题？","信道分配;功率控制;MINLP;NP-hard;离散;连续","MINLP;NP-hard;power allocation;channel allocation",,,,,

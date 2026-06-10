@@ -24,4 +24,4 @@ async def upload_document(file: UploadFile = File(...)):
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
-    return UploadResponse(**result, message="上传、解析、入库、建图完成")
+    return UploadResponse(**result)

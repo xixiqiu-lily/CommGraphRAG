@@ -1,0 +1,576 @@
+[
+  {
+    "id": "Q01",
+    "category": "radio_environment_map",
+    "question": "无线电环境地图估计的主要目标是什么？",
+    "expected_keywords": [
+      "无线电环境地图",
+      "估计",
+      "稀疏采样",
+      "信号功率谱密度",
+      "PSD"
+    ],
+    "expected_graph_entities": [
+      "无线电环境地图",
+      "估计",
+      "稀疏采样",
+      "信号功率谱密度",
+      "PSD"
+    ]
+  },
+  {
+    "id": "Q02",
+    "category": "radio_environment_map",
+    "question": "在无线电环境地图估计方法中，为什么需要对稀疏采样数据进行填充？",
+    "expected_keywords": [
+      "稀疏采样",
+      "零填充",
+      "原始无线电地图",
+      "相同尺寸",
+      "输入特征"
+    ],
+    "expected_graph_entities": [
+      "稀疏采样",
+      "零填充",
+      "原始无线电地图",
+      "相同尺寸",
+      "输入特征"
+    ]
+  },
+  {
+    "id": "Q03",
+    "category": "radio_environment_map",
+    "question": "DHR 模块在无线电环境地图估计中起什么作用？",
+    "expected_keywords": [
+      "DHR",
+      "高分辨率",
+      "特征增强",
+      "细粒度特征",
+      "重构质量"
+    ],
+    "expected_graph_entities": [
+      "DHR",
+      "高分辨率",
+      "特征增强",
+      "细粒度特征",
+      "重构质量"
+    ]
+  },
+  {
+    "id": "Q04",
+    "category": "radio_environment_map",
+    "question": "DAMF 模块和 Transformer 在生成器中分别解决什么问题？",
+    "expected_keywords": [
+      "DAMF",
+      "多尺度特征融合",
+      "注意力机制",
+      "Transformer",
+      "长距离依赖"
+    ],
+    "expected_graph_entities": [
+      "DAMF",
+      "多尺度特征融合",
+      "注意力机制",
+      "Transformer",
+      "长距离依赖"
+    ]
+  },
+  {
+    "id": "Q05",
+    "category": "radio_environment_map",
+    "question": "GAN 中生成器和鉴别器在无线电地图估计任务中分别承担什么作用？",
+    "expected_keywords": [
+      "生成器",
+      "鉴别器",
+      "真实无线电地图",
+      "生成无线电地图",
+      "真假判断"
+    ],
+    "expected_graph_entities": [
+      "生成器",
+      "鉴别器",
+      "真实无线电地图",
+      "生成无线电地图",
+      "真假判断"
+    ]
+  },
+  {
+    "id": "Q06",
+    "category": "radio_environment_map",
+    "question": "无线电环境地图估计中的生成器损失函数包含哪些部分？",
+    "expected_keywords": [
+      "生成器损失",
+      "全局重建损失",
+      "全变差损失",
+      "梯度相似性损失",
+      "建筑约束损失"
+    ],
+    "expected_graph_entities": [
+      "生成器损失",
+      "全局重建损失",
+      "全变差损失",
+      "梯度相似性损失",
+      "建筑约束损失"
+    ]
+  },
+  {
+    "id": "Q07",
+    "category": "sagin_mec_resource_allocation",
+    "question": "空天地边缘计算网络中任务卸载与资源分配联合优化的目标是什么？",
+    "expected_keywords": [
+      "空天地边缘计算",
+      "任务卸载",
+      "资源分配",
+      "总时延",
+      "总能耗"
+    ],
+    "expected_graph_entities": [
+      "空天地边缘计算",
+      "任务卸载",
+      "资源分配",
+      "总时延",
+      "总能耗"
+    ]
+  },
+  {
+    "id": "Q08",
+    "category": "sagin_mec_resource_allocation",
+    "question": "在空天地边缘计算网络中，地面用户、无人机和低轨卫星分别承担什么角色？",
+    "expected_keywords": [
+      "地面用户",
+      "无人机",
+      "低轨卫星",
+      "中继",
+      "空天地网络"
+    ],
+    "expected_graph_entities": [
+      "地面用户",
+      "无人机",
+      "低轨卫星",
+      "中继",
+      "空天地网络"
+    ]
+  },
+  {
+    "id": "Q09",
+    "category": "sagin_mec_resource_allocation",
+    "question": "为什么将用户任务建模为 DAG？",
+    "expected_keywords": [
+      "DAG",
+      "子任务",
+      "依赖关系",
+      "任务调度",
+      "结构化表示"
+    ],
+    "expected_graph_entities": [
+      "DAG",
+      "子任务",
+      "依赖关系",
+      "任务调度",
+      "结构化表示"
+    ]
+  },
+  {
+    "id": "Q10",
+    "category": "sagin_mec_resource_allocation",
+    "question": "GAT 在任务卸载与资源分配方法中起什么作用？",
+    "expected_keywords": [
+      "GAT",
+      "图注意网络",
+      "DAG 编码",
+      "多头注意力",
+      "节点特征向量"
+    ],
+    "expected_graph_entities": [
+      "GAT",
+      "图注意网络",
+      "DAG 编码",
+      "多头注意力",
+      "节点特征向量"
+    ]
+  },
+  {
+    "id": "Q11",
+    "category": "sagin_mec_resource_allocation",
+    "question": "PPO 在空天地边缘计算任务卸载中如何进行决策？",
+    "expected_keywords": [
+      "PPO",
+      "Actor 网络",
+      "状态空间",
+      "动作空间",
+      "奖励函数"
+    ],
+    "expected_graph_entities": [
+      "PPO",
+      "Actor 网络",
+      "状态空间",
+      "动作空间",
+      "奖励函数"
+    ]
+  },
+  {
+    "id": "Q12",
+    "category": "sagin_mec_resource_allocation",
+    "question": "空天地边缘计算网络中的总时延和总能耗由哪些部分构成？",
+    "expected_keywords": [
+      "传输时延",
+      "计算时延",
+      "准备时延",
+      "传输能耗",
+      "计算能耗"
+    ],
+    "expected_graph_entities": [
+      "传输时延",
+      "计算时延",
+      "准备时延",
+      "传输能耗",
+      "计算能耗"
+    ]
+  },
+  {
+    "id": "Q13",
+    "category": "spectrum_prediction",
+    "question": "频谱预测技术为什么可以提升频谱资源利用效率？",
+    "expected_keywords": [
+      "频谱预测",
+      "认知无线电",
+      "动态频谱接入",
+      "频谱利用效率",
+      "信道占用状态"
+    ],
+    "expected_graph_entities": [
+      "频谱预测",
+      "认知无线电",
+      "动态频谱接入",
+      "频谱利用效率",
+      "信道占用状态"
+    ]
+  },
+  {
+    "id": "Q14",
+    "category": "spectrum_prediction",
+    "question": "频谱状态预测方法中为什么使用 Spearman 秩相关系数构建邻接矩阵？",
+    "expected_keywords": [
+      "Spearman",
+      "秩相关系数",
+      "邻接矩阵",
+      "非线性空间依赖",
+      "信道相关性"
+    ],
+    "expected_graph_entities": [
+      "Spearman",
+      "秩相关系数",
+      "邻接矩阵",
+      "非线性空间依赖",
+      "信道相关性"
+    ]
+  },
+  {
+    "id": "Q15",
+    "category": "spectrum_prediction",
+    "question": "GCN 在无线频谱状态预测中主要建模什么关系？",
+    "expected_keywords": [
+      "GCN",
+      "图卷积",
+      "信道",
+      "空间依赖",
+      "邻居信道"
+    ],
+    "expected_graph_entities": [
+      "GCN",
+      "图卷积",
+      "信道",
+      "空间依赖",
+      "邻居信道"
+    ]
+  },
+  {
+    "id": "Q16",
+    "category": "spectrum_prediction",
+    "question": "频谱预测模型中趋势-周期分解的作用是什么？",
+    "expected_keywords": [
+      "趋势分量",
+      "周期残差",
+      "长期趋势",
+      "短期波动",
+      "时间序列分解"
+    ],
+    "expected_graph_entities": [
+      "趋势分量",
+      "周期残差",
+      "长期趋势",
+      "短期波动",
+      "时间序列分解"
+    ]
+  },
+  {
+    "id": "Q17",
+    "category": "spectrum_prediction",
+    "question": "多头注意力机制在频谱预测方法中解决什么问题？",
+    "expected_keywords": [
+      "多头注意力",
+      "长期依赖",
+      "时间序列",
+      "趋势分量",
+      "全局依赖"
+    ],
+    "expected_graph_entities": [
+      "多头注意力",
+      "长期依赖",
+      "时间序列",
+      "趋势分量",
+      "全局依赖"
+    ]
+  },
+  {
+    "id": "Q18",
+    "category": "spectrum_prediction",
+    "question": "为什么频谱预测模型使用一维卷积替代传统全连接层输出预测结果？",
+    "expected_keywords": [
+      "一维卷积",
+      "全连接层",
+      "参数量",
+      "推理时延",
+      "预测输出"
+    ],
+    "expected_graph_entities": [
+      "一维卷积",
+      "全连接层",
+      "参数量",
+      "推理时延",
+      "预测输出"
+    ]
+  },
+  {
+    "id": "Q19",
+    "category": "cross_document_reasoning",
+    "question": "无线电环境地图估计、频谱预测和动态频谱接入之间有什么关系？",
+    "expected_keywords": [
+      "无线电环境地图",
+      "频谱预测",
+      "动态频谱接入",
+      "频谱资源管理",
+      "无线环境感知"
+    ],
+    "expected_graph_entities": [
+      "无线电环境地图",
+      "频谱预测",
+      "动态频谱接入",
+      "频谱资源管理",
+      "无线环境感知"
+    ]
+  },
+  {
+    "id": "Q20",
+    "category": "cross_document_reasoning",
+    "question": "GAT、GCN、Transformer 和多头注意力在这些通信任务中分别起什么作用？",
+    "expected_keywords": [
+      "GAT",
+      "GCN",
+      "Transformer",
+      "多头注意力",
+      "特征建模"
+    ],
+    "expected_graph_entities": [
+      "GAT",
+      "GCN",
+      "Transformer",
+      "多头注意力",
+      "特征建模"
+    ]
+  },
+  {
+    "id": "Q21",
+    "category": "cross_document_reasoning",
+    "question": "无线电环境地图估计中的稀疏采样、DHR 和生成器之间是什么处理链路？",
+    "expected_keywords": [
+      "稀疏采样",
+      "DHR",
+      "生成器",
+      "特征增强",
+      "无线电地图"
+    ],
+    "expected_graph_entities": [
+      "稀疏采样",
+      "DHR",
+      "生成器",
+      "特征增强",
+      "无线电地图"
+    ]
+  },
+  {
+    "id": "Q22",
+    "category": "cross_document_reasoning",
+    "question": "为什么无线电地图估计中要引入建筑物分布或城市地图信息？",
+    "expected_keywords": [
+      "建筑物分布",
+      "城市地图",
+      "遮挡",
+      "先验信息",
+      "无线电地图"
+    ],
+    "expected_graph_entities": [
+      "建筑物分布",
+      "城市地图",
+      "遮挡",
+      "先验信息",
+      "无线电地图"
+    ]
+  },
+  {
+    "id": "Q23",
+    "category": "cross_document_reasoning",
+    "question": "空天地边缘计算中的通信模型如何影响任务完成时延？",
+    "expected_keywords": [
+      "通信模型",
+      "传输速率",
+      "传输时延",
+      "无人机",
+      "低轨卫星"
+    ],
+    "expected_graph_entities": [
+      "通信模型",
+      "传输速率",
+      "传输时延",
+      "无人机",
+      "低轨卫星"
+    ]
+  },
+  {
+    "id": "Q24",
+    "category": "cross_document_reasoning",
+    "question": "GAT 与 PPO 结合时，GAT 输出的特征如何服务于 PPO 决策？",
+    "expected_keywords": [
+      "GAT",
+      "特征向量",
+      "PPO",
+      "状态输入",
+      "卸载决策"
+    ],
+    "expected_graph_entities": [
+      "GAT",
+      "特征向量",
+      "PPO",
+      "状态输入",
+      "卸载决策"
+    ]
+  },
+  {
+    "id": "Q25",
+    "category": "cross_document_reasoning",
+    "question": "任务卸载问题为什么通常会形成非凸优化问题？",
+    "expected_keywords": [
+      "任务卸载",
+      "资源分配",
+      "非凸优化",
+      "时延约束",
+      "能耗约束"
+    ],
+    "expected_graph_entities": [
+      "任务卸载",
+      "资源分配",
+      "非凸优化",
+      "时延约束",
+      "能耗约束"
+    ]
+  },
+  {
+    "id": "Q26",
+    "category": "cross_document_reasoning",
+    "question": "频谱预测中的邻接矩阵、归一化拉普拉斯矩阵和 GCN 之间是什么关系？",
+    "expected_keywords": [
+      "邻接矩阵",
+      "归一化拉普拉斯矩阵",
+      "GCN",
+      "图卷积",
+      "信道相关性"
+    ],
+    "expected_graph_entities": [
+      "邻接矩阵",
+      "归一化拉普拉斯矩阵",
+      "GCN",
+      "图卷积",
+      "信道相关性"
+    ]
+  },
+  {
+    "id": "Q27",
+    "category": "cross_document_reasoning",
+    "question": "趋势分量和周期残差分别适合由什么模块建模？为什么？",
+    "expected_keywords": [
+      "趋势分量",
+      "周期残差",
+      "多头注意力",
+      "一维卷积",
+      "长期依赖"
+    ],
+    "expected_graph_entities": [
+      "趋势分量",
+      "周期残差",
+      "多头注意力",
+      "一维卷积",
+      "长期依赖"
+    ]
+  },
+  {
+    "id": "Q28",
+    "category": "cross_document_reasoning",
+    "question": "无线环境感知、频谱预测和任务卸载资源分配之间有什么联系？",
+    "expected_keywords": [
+      "无线环境感知",
+      "频谱预测",
+      "任务卸载",
+      "资源分配",
+      "通信网络"
+    ],
+    "expected_graph_entities": [
+      "无线环境感知",
+      "频谱预测",
+      "任务卸载",
+      "资源分配",
+      "通信网络"
+    ]
+  },
+  {
+    "id": "Q29",
+    "category": "graphrag_comparison",
+    "question": "GraphRAG 为什么适合回答这些跨文档通信问题？",
+    "expected_keywords": [
+      "GraphRAG",
+      "跨文档",
+      "实体关系",
+      "Neo4j",
+      "向量检索"
+    ],
+    "expected_graph_entities": [
+      "GraphRAG",
+      "跨文档",
+      "实体关系",
+      "Neo4j",
+      "向量检索"
+    ]
+  },
+  {
+    "id": "Q30",
+    "category": "graphrag_comparison",
+    "question": "相比纯向量 RAG，GraphRAG 在解释 GCN、GAT、PPO、Transformer 等概念关系时有什么优势？",
+    "expected_keywords": [
+      "纯向量 RAG",
+      "GraphRAG",
+      "GCN",
+      "GAT",
+      "PPO",
+      "Transformer",
+      "关系推理"
+    ],
+    "expected_graph_entities": [
+      "纯向量 RAG",
+      "GraphRAG",
+      "GCN",
+      "GAT",
+      "PPO",
+      "Transformer",
+      "关系推理"
+    ]
+  }
+]
