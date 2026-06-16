@@ -1,0 +1,379 @@
+[
+{
+"id": "Q01",
+"category": "basic_concept",
+"question": "什么是无线电环境地图？它在无线通信系统中主要解决什么问题？",
+"expected_keywords": ["无线电环境地图", "空间信号分布", "覆盖分析", "干扰评估", "资源调度"],
+"expected_graph_entities": ["无线电环境地图", "空间信号分布", "干扰", "资源调度"],
+"expected_relation_chains": [
+["无线电环境地图", "空间信号分布", "覆盖分析"],
+["无线电环境地图", "干扰评估", "资源调度"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q02",
+"category": "basic_concept",
+"question": "频谱预测方法为什么需要建模信道之间的相关性？这种相关性会影响哪些后续通信决策？",
+"expected_keywords": ["频谱预测", "信道相关性", "Spearman", "邻接矩阵", "频谱占用", "动态频谱接入"],
+"expected_graph_entities": ["频谱预测", "Spearman 秩相关系数", "邻接矩阵", "动态频谱接入"],
+"expected_relation_chains": [
+["Spearman 秩相关系数", "邻接矩阵", "GCN"],
+["频谱预测", "频谱占用", "动态频谱接入"]
+],
+"expected_source_files": ["说明书.pdf", "说明书摘要.pdf"]
+},
+{
+"id": "Q03",
+"category": "basic_concept",
+"question": "在无线资源分配问题中，SINR、链路速率和QoS约束分别起什么作用？",
+"expected_keywords": ["SINR", "链路速率", "QoS", "干扰", "功率控制", "资源分配"],
+"expected_graph_entities": ["SINR", "链路速率", "QoS", "功率控制", "资源分配"],
+"expected_relation_chains": [
+["干扰", "SINR", "链路速率"],
+["链路速率", "QoS", "资源分配"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf"]
+},
+{
+"id": "Q04",
+"category": "basic_concept",
+"question": "空天地边缘计算中的任务卸载为什么不能只看计算资源，还要考虑通信链路状态？",
+"expected_keywords": ["任务卸载", "通信链路", "传输速率", "传输时延", "边缘节点", "总能耗"],
+"expected_graph_entities": ["任务卸载", "通信链路", "传输速率", "边缘节点", "总时延", "总能耗"],
+"expected_relation_chains": [
+["通信链路", "传输速率", "传输时延"],
+["边缘节点", "任务卸载", "总时延"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q05",
+"category": "basic_concept",
+"question": "GraphRAG 相比普通向量 RAG，为什么更适合回答通信领域中的策略解释类问题？",
+"expected_keywords": ["GraphRAG", "向量RAG", "实体关系", "多跳路径", "跨文档", "可解释性"],
+"expected_graph_entities": ["GraphRAG", "向量RAG", "实体关系", "多跳路径", "跨文档知识图谱"],
+"expected_relation_chains": [
+["GraphRAG", "实体关系", "多跳路径"],
+["跨文档知识图谱", "可解释性", "策略解释"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q06",
+"category": "cross_document_reasoning",
+"question": "某系统已经获得空间信号分布和未来频谱占用趋势，但仍然出现链路速率下降。请分析可能涉及哪些通信实体和关系，并说明它们如何影响资源分配。",
+"expected_keywords": ["无线电环境地图", "频谱预测", "频谱占用", "干扰", "SINR", "链路速率", "资源分配"],
+"expected_graph_entities": ["无线电环境地图", "频谱预测", "干扰", "SINR", "链路速率", "资源分配"],
+"expected_relation_chains": [
+["无线电环境地图", "干扰", "SINR"],
+["频谱预测", "频谱占用", "资源分配"],
+["SINR", "链路速率", "QoS"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf", "communication_graphrag_test.pdf"]
+},
+{
+"id": "Q07",
+"category": "cross_document_reasoning",
+"question": "如果一个用户处在干扰较强区域，同时未来某些频谱资源可能被占用，系统应该如何联合利用环境感知和频谱预测结果进行资源决策？",
+"expected_keywords": ["干扰热区", "频谱预测", "PRB", "频谱占用", "SINR", "信道选择", "功率控制", "QoS"],
+"expected_graph_entities": ["干扰热区", "频谱预测", "PRB", "SINR", "信道选择", "功率控制", "QoS"],
+"expected_relation_chains": [
+["干扰热区", "SINR", "链路速率"],
+["频谱预测", "PRB", "信道选择"],
+["功率控制", "SINR", "QoS"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf", "communication_graphrag_test.pdf"]
+},
+{
+"id": "Q08",
+"category": "cross_document_reasoning",
+"question": "请结合至少两个不同文档说明：无线环境感知结果如何影响边缘计算中的任务卸载决策？",
+"expected_keywords": ["无线环境感知", "无线电环境地图", "链路质量", "传输速率", "任务卸载", "边缘节点", "总时延"],
+"expected_graph_entities": ["无线电环境地图", "链路质量", "传输速率", "任务卸载", "边缘节点", "总时延"],
+"expected_relation_chains": [
+["无线电环境地图", "链路质量", "传输速率"],
+["传输速率", "传输时延", "任务卸载"],
+["边缘节点", "任务卸载", "总时延"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q09",
+"category": "cross_document_reasoning",
+"question": "一种方法用于补全空间无线信号分布，另一种方法用于预测未来频谱占用状态。请比较它们的输入、建模方式、输出结果和下游用途。",
+"expected_keywords": ["无线电环境地图", "频谱预测", "输入数据", "空间分布", "时间序列", "输出结果", "下游用途"],
+"expected_graph_entities": ["无线电环境地图", "频谱预测", "空间信号分布", "时间序列", "频谱占用"],
+"expected_relation_chains": [
+["稀疏采样数据", "无线电环境地图", "空间信号分布"],
+["历史功率谱密度序列", "频谱预测", "频谱占用"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf", "说明书摘要.pdf"]
+},
+{
+"id": "Q10",
+"category": "cross_document_reasoning",
+"question": "为什么未来 PRB 占用预测错误可能进一步影响任务卸载决策？请从频谱状态、链路质量、传输速率、传输时延和卸载策略之间的关系解释。",
+"expected_keywords": ["PRB", "频谱占用", "链路质量", "传输速率", "传输时延", "卸载策略", "任务卸载"],
+"expected_graph_entities": ["PRB", "频谱占用", "链路质量", "传输速率", "传输时延", "卸载策略"],
+"expected_relation_chains": [
+["频谱占用", "链路质量", "传输速率"],
+["传输速率", "传输时延", "卸载策略"],
+["卸载策略", "任务卸载", "总时延"]
+],
+"expected_source_files": ["说明书.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q11",
+"category": "cross_document_reasoning",
+"question": "如果 REM 显示某区域信号覆盖较差，而频谱预测显示可用频谱充足，资源分配系统仍然需要注意哪些风险？",
+"expected_keywords": ["REM", "信号覆盖", "频谱预测", "可用频谱", "SINR", "链路速率", "功率约束", "QoS"],
+"expected_graph_entities": ["REM", "信号覆盖", "频谱预测", "SINR", "功率约束", "QoS"],
+"expected_relation_chains": [
+["信号覆盖", "SINR", "链路速率"],
+["频谱预测", "可用频谱", "资源分配"],
+["功率约束", "QoS", "资源分配"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf", "communication_graphrag_test.pdf"]
+},
+{
+"id": "Q12",
+"category": "cross_document_reasoning",
+"question": "当任务卸载失败时，如何利用知识图谱从通信链路、频谱状态、边缘节点负载和任务依赖四个方面追溯原因？",
+"expected_keywords": ["任务卸载失败", "知识图谱", "通信链路", "频谱状态", "边缘节点负载", "任务DAG", "原因追溯"],
+"expected_graph_entities": ["任务卸载", "知识图谱", "通信链路", "频谱状态", "边缘节点负载", "任务DAG"],
+"expected_relation_chains": [
+["任务DAG", "任务依赖", "卸载策略"],
+["频谱状态", "通信链路", "传输速率"],
+["边缘节点负载", "总时延", "任务卸载"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q13",
+"category": "relation_chain",
+"question": "某频谱预测方法声称可以利用历史功率谱密度序列提升未来占用预测效果。请说明它如何从历史序列构建图结构，并最终得到预测结果。",
+"expected_keywords": ["历史功率谱密度序列", "Spearman", "邻接矩阵", "归一化拉普拉斯矩阵", "GCN", "频谱预测"],
+"expected_graph_entities": ["历史功率谱密度序列", "Spearman 秩相关系数", "邻接矩阵", "归一化拉普拉斯矩阵", "GCN", "频谱预测"],
+"expected_relation_chains": [
+["历史功率谱密度序列", "Spearman 秩相关系数", "邻接矩阵"],
+["邻接矩阵", "归一化拉普拉斯矩阵", "GCN"],
+["GCN", "频谱预测", "功率密度预测"]
+],
+"expected_source_files": ["说明书.pdf", "说明书摘要.pdf"]
+},
+{
+"id": "Q14",
+"category": "relation_chain",
+"question": "请解释一个稀疏无线电地图样本如何经过特征增强、融合和全局建模，最终得到更完整的无线电环境地图。",
+"expected_keywords": ["稀疏采样数据", "DHR", "DAMF", "Transformer", "无线电地图重构", "空间分布"],
+"expected_graph_entities": ["稀疏采样数据", "DHR", "DAMF", "Transformer", "无线电地图重构"],
+"expected_relation_chains": [
+["稀疏采样数据", "DHR", "特征增强"],
+["DHR", "DAMF", "多尺度融合"],
+["DAMF", "Transformer", "无线电地图重构"]
+],
+"expected_source_files": ["rem_gan_claims.pdf"]
+},
+{
+"id": "Q15",
+"category": "relation_chain",
+"question": "一个边缘计算系统如何从用户任务结构得到卸载动作？请说明任务依赖、图编码、状态表示和策略输出之间的关系。",
+"expected_keywords": ["任务DAG", "任务依赖", "GAT", "状态表示", "PPO", "Actor", "卸载策略"],
+"expected_graph_entities": ["任务DAG", "任务依赖", "GAT", "状态表示", "PPO", "Actor", "卸载策略"],
+"expected_relation_chains": [
+["任务DAG", "GAT", "状态表示"],
+["状态表示", "PPO", "Actor"],
+["Actor", "卸载策略", "资源分配"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q16",
+"category": "relation_chain",
+"question": "在通信性能分析中，干扰为什么会影响资源分配目标函数？请沿着中间通信指标进行解释。",
+"expected_keywords": ["干扰", "SINR", "链路速率", "QoS", "资源分配目标函数", "功率控制"],
+"expected_graph_entities": ["干扰", "SINR", "链路速率", "QoS", "资源分配目标函数", "功率控制"],
+"expected_relation_chains": [
+["干扰", "SINR", "链路速率"],
+["链路速率", "QoS", "资源分配目标函数"],
+["功率控制", "SINR", "资源分配"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf"]
+},
+{
+"id": "Q17",
+"category": "relation_chain",
+"question": "如果边缘节点负载突然升高，会通过哪些中间变量影响最终的任务卸载策略？",
+"expected_keywords": ["边缘节点负载", "计算时延", "总时延", "总能耗", "任务卸载", "PPO", "奖励函数"],
+"expected_graph_entities": ["边缘节点负载", "计算时延", "总时延", "总能耗", "任务卸载", "PPO"],
+"expected_relation_chains": [
+["边缘节点负载", "计算时延", "总时延"],
+["总时延", "奖励函数", "PPO"],
+["PPO", "任务卸载", "卸载策略"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q18",
+"category": "relation_chain",
+"question": "频谱预测准确性提高后，为什么可能减少不必要的频谱感知和接入尝试？请给出从预测结果到系统收益的链路。",
+"expected_keywords": ["频谱预测", "频谱占用", "频谱感知", "接入时延", "能耗", "频谱利用率"],
+"expected_graph_entities": ["频谱预测", "频谱占用", "频谱感知", "接入时延", "能耗", "频谱利用率"],
+"expected_relation_chains": [
+["频谱预测", "频谱占用", "频谱感知"],
+["频谱感知", "接入时延", "能耗"],
+["频谱预测", "频谱利用率", "动态频谱接入"]
+],
+"expected_source_files": ["说明书.pdf", "说明书摘要.pdf"]
+},
+{
+"id": "Q19",
+"category": "relation_chain",
+"question": "无线电地图重构质量提升后，为什么可以进一步改善覆盖分析、干扰定位和资源调度？",
+"expected_keywords": ["无线电地图重构", "重构质量", "覆盖分析", "干扰定位", "资源调度", "网络优化"],
+"expected_graph_entities": ["无线电地图重构", "覆盖分析", "干扰定位", "资源调度", "网络优化"],
+"expected_relation_chains": [
+["无线电地图重构", "覆盖分析", "网络优化"],
+["无线电地图重构", "干扰定位", "资源调度"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q20",
+"category": "relation_chain",
+"question": "在跨文档通信问答中，为什么只召回一个局部片段可能不足以回答策略解释问题？请说明图谱路径如何补全中间概念。",
+"expected_keywords": ["跨文档", "局部片段", "GraphRAG", "图谱路径", "中间概念", "策略解释"],
+"expected_graph_entities": ["跨文档", "GraphRAG", "图谱路径", "中间概念", "策略解释"],
+"expected_relation_chains": [
+["GraphRAG", "图谱路径", "中间概念"],
+["跨文档知识图谱", "策略解释", "可追溯性"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q21",
+"category": "comparison",
+"question": "GCN 用于频谱预测，GAT 用于任务卸载时，二者分别处理什么图？为什么它们的图节点、边和输出不同？",
+"expected_keywords": ["GCN", "GAT", "频谱预测", "任务DAG", "信道节点", "任务节点", "输出"],
+"expected_graph_entities": ["GCN", "GAT", "频谱预测", "任务DAG", "信道节点", "任务节点"],
+"expected_relation_chains": [
+["GCN", "信道节点", "频谱预测"],
+["GAT", "任务DAG", "任务卸载"]
+],
+"expected_source_files": ["说明书.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q22",
+"category": "comparison",
+"question": "无线电环境地图估计和频谱预测都属于无线环境感知，但它们为什么不能看作同一个任务？",
+"expected_keywords": ["无线电环境地图", "频谱预测", "空间分布", "时间序列", "预测对象", "输出结果"],
+"expected_graph_entities": ["无线电环境地图", "频谱预测", "空间分布", "时间序列", "输出结果"],
+"expected_relation_chains": [
+["无线电环境地图", "空间分布", "覆盖分析"],
+["频谱预测", "时间序列", "频谱占用"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf"]
+},
+{
+"id": "Q23",
+"category": "comparison",
+"question": "GAN 类无线电地图重构方法和 GCN-Attention 类频谱预测方法，分别更适合解决什么类型的数据建模问题？",
+"expected_keywords": ["GAN", "无线电地图重构", "GCN", "Attention", "频谱预测", "空间建模", "时序建模"],
+"expected_graph_entities": ["GAN", "无线电地图重构", "GCN", "Attention", "频谱预测", "时序建模"],
+"expected_relation_chains": [
+["GAN", "无线电地图重构", "空间建模"],
+["GCN", "Attention", "频谱预测"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf"]
+},
+{
+"id": "Q24",
+"category": "comparison",
+"question": "PPO 强化学习式任务卸载和监督式频谱预测在训练目标、输入状态、输出结果和标签依赖方面有什么区别？",
+"expected_keywords": ["PPO", "强化学习", "任务卸载", "监督学习", "频谱预测", "标签", "奖励函数"],
+"expected_graph_entities": ["PPO", "强化学习", "任务卸载", "监督学习", "频谱预测", "奖励函数"],
+"expected_relation_chains": [
+["PPO", "奖励函数", "任务卸载"],
+["监督学习", "标签", "频谱预测"]
+],
+"expected_source_files": ["说明书.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q25",
+"category": "comparison",
+"question": "多尺度特征融合和多头注意力都能提升模型表达能力，但它们分别建模什么信息？在通信任务中作用有何不同？",
+"expected_keywords": ["多尺度特征融合", "多头注意力", "空间特征", "长期依赖", "通信任务", "模型表达能力"],
+"expected_graph_entities": ["多尺度特征融合", "多头注意力", "空间特征", "长期依赖", "通信任务"],
+"expected_relation_chains": [
+["多尺度特征融合", "空间特征", "无线电地图重构"],
+["多头注意力", "长期依赖", "频谱预测"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "说明书.pdf"]
+},
+{
+"id": "Q26",
+"category": "causal_reasoning",
+"question": "为什么 SINR 提升通常会提高链路速率，但资源分配系统仍然不能无限提高发射功率？",
+"expected_keywords": ["SINR", "链路速率", "发射功率", "功率约束", "干扰", "QoS", "资源分配"],
+"expected_graph_entities": ["SINR", "链路速率", "发射功率", "功率约束", "干扰", "QoS"],
+"expected_relation_chains": [
+["发射功率", "SINR", "链路速率"],
+["发射功率", "干扰", "QoS"],
+["功率约束", "资源分配", "QoS"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf"]
+},
+{
+"id": "Q27",
+"category": "causal_reasoning",
+"question": "为什么任务 DAG 中的前后依赖关系会影响卸载顺序、准备时延和最终总时延？",
+"expected_keywords": ["任务DAG", "前后依赖", "卸载顺序", "准备时延", "总时延", "任务调度"],
+"expected_graph_entities": ["任务DAG", "前后依赖", "卸载顺序", "准备时延", "总时延"],
+"expected_relation_chains": [
+["任务DAG", "前后依赖", "卸载顺序"],
+["卸载顺序", "准备时延", "总时延"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q28",
+"category": "causal_reasoning",
+"question": "为什么空天地任务卸载需要同时优化总时延和总能耗，而不能只优化其中一个指标？",
+"expected_keywords": ["空天地", "任务卸载", "总时延", "总能耗", "传输时延", "计算能耗", "权衡"],
+"expected_graph_entities": ["空天地", "任务卸载", "总时延", "总能耗", "传输时延", "计算能耗"],
+"expected_relation_chains": [
+["任务卸载", "传输时延", "总时延"],
+["任务卸载", "计算能耗", "总能耗"],
+["总时延", "总能耗", "权衡"]
+],
+"expected_source_files": ["GraphRAG_跨文档通信技术说明书.pdf"]
+},
+{
+"id": "Q29",
+"category": "causal_reasoning",
+"question": "为什么无线电地图中的干扰估计误差可能导致资源分配策略不可靠？请从感知误差到决策误差说明。",
+"expected_keywords": ["无线电地图", "干扰估计", "感知误差", "SINR", "链路质量", "资源分配", "决策误差"],
+"expected_graph_entities": ["无线电地图", "干扰估计", "感知误差", "SINR", "链路质量", "资源分配"],
+"expected_relation_chains": [
+["干扰估计", "SINR", "链路质量"],
+["链路质量", "资源分配", "决策误差"],
+["无线电地图", "感知误差", "资源分配"]
+],
+"expected_source_files": ["rem_gan_claims.pdf", "communication_graphrag_test.pdf"]
+},
+{
+"id": "Q30",
+"category": "causal_reasoning",
+"question": "为什么 GraphRAG 在回答复杂通信系统问题时需要同时给出文档引用和图谱关系证据？",
+"expected_keywords": ["GraphRAG", "文档引用", "图谱关系", "证据链", "可追溯性", "幻觉", "复杂通信系统"],
+"expected_graph_entities": ["GraphRAG", "文档引用", "图谱关系", "证据链", "可追溯性", "复杂通信系统"],
+"expected_relation_chains": [
+["文档引用", "可追溯性", "证据链"],
+["图谱关系", "多跳路径", "复杂通信系统"],
+["GraphRAG", "证据链", "幻觉"]
+],
+"expected_source_files": ["communication_graphrag_test.pdf", "GraphRAG_跨文档通信技术说明书.pdf"]
+}
+]
+

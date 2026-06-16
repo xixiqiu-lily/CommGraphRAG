@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommGraphRAG</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    body { margin:0; font-family: Arial, "Microsoft YaHei", sans-serif; background:#f5f7fb; color:#1f2937; }
+    header { padding:18px 28px; background:#111827; color:white; }
+    header h1 { margin:0; font-size:24px; }
+    header p { margin:6px 0 0; opacity:.82; }
+    main { display:grid; grid-template-columns: 420px 1fr; gap:18px; padding:18px; }
+    .card { background:white; border-radius:14px; padding:18px; box-shadow:0 8px 22px rgba(15,23,42,.08); }
+    .card h2 { margin-top:0; font-size:18px; }
+    input[type="file"], textarea, select, button { width:100%; box-sizing:border-box; margin:8px 0; }
+    textarea { min-height:90px; padding:10px; border:1px solid #d1d5db; border-radius:10px; resize:vertical; }
+    select, input[type="file"] { padding:8px; border:1px solid #d1d5db; border-radius:10px; background:white; }
+    button { padding:10px 12px; border:none; border-radius:10px; background:#2563eb; color:white; font-weight:600; cursor:pointer; }
+    button.secondary { background:#4b5563; }
+    button.warning { background:#7c3aed; }
+    button:hover { opacity:.92; }
+    pre { white-space:pre-wrap; background:#0b1020; color:#d1e7ff; padding:12px; border-radius:10px; max-height:360px; overflow:auto; }
+    #graph { width:100%; height:560px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .hint { color:#6b7280; font-size:13px; line-height:1.5; }
+    .source { border-left:4px solid #3b82f6; padding-left:10px; margin:12px 0; font-size:13px; }
+    table { border-collapse: collapse; width:100%; font-size:13px; }
+    th, td { border:1px solid #e5e7eb; padding:7px; vertical-align:top; }
+    th { background:#f3f4f6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CommGraphRAG · 通信知识问答系统 MVP+</h1>
+    <p>PDF 去重 · Milvus 向量检索 · Neo4j 知识图谱 · 规则+LLM三元组抽取 · GraphRAG / Vector RAG 评测</p>
+  </header>
+  <main>
+    <section>
+      <div class="card">
+        <h2>1. 上传通信 PDF</h2>
+        <input id="pdf" type="file" accept="application/pdf" />
+        <button onclick="uploadPdf()">上传并构建索引</button>
+        <p class="hint">同一 PDF 内容重复上传会自动跳过，不会重复写入 Milvus 和 Neo4j。扫描版 PDF 请配置 MinerU/OCR。</p>
+        <pre id="uploadResult">等待上传...</pre>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>2. 问答 / 对比</h2>
+        <textarea id="question">SINR、干扰、功率控制和资源分配目标函数之间是什么关系？</textarea>
+        <div class="row">
+          <select id="mode">
+            <option value="graph">GraphRAG</option>
+            <option value="vector">纯向量 RAG</option>
+          </select>
+          <select id="topk">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+            <option value="8">Top 8</option>
+          </select>
+        </div>
+        <button onclick="ask()">提问</button>
+        <button class="secondary" onclick="compare()">GraphRAG vs Vector RAG 对比</button>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>3. 小型评测集</h2>
+        <p class="hint">内置 30 个通信问答样例。运行后会返回关键词覆盖率，并在后端保存 CSV 人工评分表。</p>
+        <div class="row">
+          <select id="evalLimit">
+            <option value="30" selected>30 题</option>
+          </select>
+          <select id="evalTopk">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+          </select>
+        </div>
+        <button class="warning" onclick="runEval()">运行 GraphRAG vs Vector RAG 评测</button>
+        <pre id="evalSummary">等待评测...</pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>回答结果</h2>
+        <pre id="answer">等待提问...</pre>
+        <div id="sources"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>评测结果</h2>
+        <div id="evalTable" class="hint">还未运行评测。</div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>知识图谱可视化</h2>
+        <button class="secondary" onclick="loadGraph()">刷新图谱</button>
+        <div id="graph"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+async function uploadPdf() {
+  const fileInput = document.getElementById('pdf');
+  if (!fileInput.files.length) { alert('请先选择 PDF'); return; }
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  document.getElementById('uploadResult').textContent = '处理中：解析 PDF、分块、向量入库、规则+LLM抽取实体关系、写入 Neo4j...';
+  const res = await fetch('/api/documents/upload', { method:'POST', body: formData });
+  const data = await res.json();
+  document.getElementById('uploadResult').textContent = JSON.stringify(data, null, 2);
+  await loadGraph();
+}
+
+function renderSources(sources) {
+  const box = document.getElementById('sources');
+  box.innerHTML = '<h3>检索来源</h3>' + (sources || []).map(s =>
+    `<div class="source"><b>${s.filename}</b> · score=${Number(s.score).toFixed(4)}<br>${escapeHtml((s.text || '').slice(0, 360))}...</div>`
+  ).join('');
+}
+
+async function ask() {
+  const body = {
+    question: document.getElementById('question').value,
+    mode: document.getElementById('mode').value,
+    top_k: Number(document.getElementById('topk').value)
+  };
+  document.getElementById('answer').textContent = '检索与生成中...';
+  const res = await fetch('/api/qa/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  document.getElementById('answer').textContent = data.answer || JSON.stringify(data, null, 2);
+  renderSources(data.sources);
+}
+
+async function compare() {
+  const body = {
+    question: document.getElementById('question').value,
+    top_k: Number(document.getElementById('topk').value)
+  };
+  document.getElementById('answer').textContent = '对比检索与生成中...';
+  const res = await fetch('/api/qa/compare', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  document.getElementById('answer').textContent =
+    '【纯向量 RAG】\n' + (data.vector?.answer || '') +
+    '\n\n==============================\n\n【GraphRAG】\n' + (data.graph?.answer || '');
+  renderSources(data.graph?.sources || []);
+}
+
+async function runEval() {
+  const limit = 30;
+  const topk = Number(document.getElementById('evalTopk').value);
+  document.getElementById('evalSummary').textContent = '评测运行中：会调用多次 LLM，可能需要几十秒...';
+  const res = await fetch(`/api/evaluation/run?limit=${limit}&top_k=${topk}`, { method:'POST' });
+  const data = await res.json();
+  if (!data.rows) {
+    document.getElementById('evalSummary').textContent = JSON.stringify(data, null, 2);
+    return;
+  }
+  const avgVector = avg(data.rows.map(r => r.vector_keyword_score));
+  const avgGraph = avg(data.rows.map(r => r.graph_keyword_score));
+  document.getElementById('evalSummary').textContent = `完成 ${data.total} 题。CSV 报告已保存到 data/evaluation/graphrag_vector_eval_report.csv\nVector 平均关键词覆盖率：${avgVector.toFixed(3)}\nGraphRAG 平均关键词覆盖率：${avgGraph.toFixed(3)}`;
+  document.getElementById('evalTable').innerHTML = renderEvalTable(data.rows);
+}
+
+function renderEvalTable(rows) {
+  return `<table><thead><tr><th>ID</th><th>类别</th><th>问题</th><th>Vector</th><th>Graph</th><th>图谱扩展数</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.id}</td><td>${escapeHtml(r.category)}</td><td>${escapeHtml(r.question)}</td><td>${Number(r.vector_keyword_score).toFixed(2)}</td><td>${Number(r.graph_keyword_score).toFixed(2)}</td><td>${r.graph_graph_context_count}</td></tr>`).join('') +
+    `</tbody></table>`;
+}
+
+function avg(values) {
+  if (!values.length) return 0;
+  return values.reduce((a,b)=>a+Number(b),0) / values.length;
+}
+
+async function loadGraph() {
+  const res = await fetch('/api/graph/snapshot?limit=180');
+  const data = await res.json();
+  const container = document.getElementById('graph');
+  const nodes = new vis.DataSet((data.nodes || []).map(n => ({ id:n.id, label:String(n.label).slice(0,30), group:n.group })));
+  const edges = new vis.DataSet((data.edges || []).map(e => ({ from:e.from, to:e.to, label:e.label, arrows:'to' })));
+  new vis.Network(container, { nodes, edges }, {
+    nodes: { shape:'dot', size:14, font:{ size:12 } },
+    edges: { font:{ size:10, align:'middle' }, smooth:true },
+    physics: { stabilization:true, barnesHut:{ gravitationalConstant:-6000, springLength:140 } },
+    groups: {
+      Document: { shape:'box' },
+      Chunk: { shape:'ellipse' },
+      Entity: { shape:'dot' }
+    }
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+
+loadGraph();
+</script>
+</body>
+</html>

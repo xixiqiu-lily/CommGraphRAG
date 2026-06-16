@@ -1,0 +1,38 @@
+.env
+.env.*
+!.env.example
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+data/uploads/
+data/parsed/
+data/raw/
+
+*.pem
+*.key
+*credentials*.json
+*token*.json
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Env
+.env
+
+# Runtime data
+data/uploads/
+data/parsed/
+
+# IDE
+.idea/
+
+# Runtime uploaded PDFs
+data/uploads/
+
+# Parsed runtime files
+data/parsed/
