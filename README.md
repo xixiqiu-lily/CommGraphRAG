@@ -196,7 +196,28 @@ EMBEDDING_BASE_URL=https://api.openai.com/v1
 
 `EMBEDDING_DIM` 必须与已存在的 Milvus collection 向量维度一致。切换 provider 或模型导致维度变化时，请保持 `EMBEDDING_DIM` 与已有 collection 一致，或执行 `python scripts/reset_stores.py` / 删除旧 collection 后重新上传文档。
 
-### 5.5 启动后端服务
+### 5.5 Rerank 配置
+
+系统可在召回后启用精排层。默认 `RERANK_PROVIDER=none`，保持原始检索排序。
+
+| Provider | 适用场景 | 关键配置 |
+| --- | --- | --- |
+| `none` | 关闭精排，保持默认行为 | `RERANK_PROVIDER=none` |
+| `keyword` | 本地关键词重合度精排，不依赖外部模型 | `RERANK_PROVIDER=keyword`，`RERANK_WEIGHT=0.5` |
+| `cross-encoder` | 使用 `sentence_transformers.CrossEncoder` 对 query-document pair 打分 | `RERANK_PROVIDER=cross-encoder`，`RERANK_MODEL=BAAI/bge-reranker-base` |
+
+配置示例：
+
+```env
+RERANK_PROVIDER=none
+RERANK_MODEL=
+RERANK_TOP_K_MULTIPLIER=3
+RERANK_WEIGHT=0.5
+```
+
+启用 `cross-encoder` 时，首次运行可能需要下载模型；CPU 环境下会增加检索延迟。
+
+### 5.6 启动后端服务
 
 ```bash
 uvicorn comm_graphrag.main:app --reload --host 0.0.0.0 --port 8000

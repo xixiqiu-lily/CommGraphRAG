@@ -7,6 +7,7 @@ from comm_graphrag.core.config import get_settings
 from comm_graphrag.services.embeddings import BaseEmbeddingService
 from comm_graphrag.services.graph_store import Neo4jGraphStore
 from comm_graphrag.services.milvus_store import MilvusStore
+from comm_graphrag.services.reranker import BaseReranker, get_reranker
 
 
 def tokenize(text: str) -> list[str]:
@@ -30,19 +31,34 @@ class HybridRetriever:
         self.embedder = embedder
         self.vector_store = vector_store
         self.graph_store = graph_store
+        self.reranker: BaseReranker = get_reranker(
+            provider=self.settings.rerank_provider,
+            model_name=self.settings.rerank_model,
+            weight=self.settings.rerank_weight,
+        )
 
     def vector_search(self, question: str, top_k: int) -> list[dict[str, Any]]:
+        if not self.reranker.enabled:
+            hits = self._vector_candidates(question, top_k=top_k)
+            return hits
+
+        candidate_k = self._candidate_top_k(top_k)
+        hits = self._vector_candidates(question, top_k=candidate_k)
+        return self.reranker.rerank(question, hits, top_k=top_k)
+
+    def _vector_candidates(self, question: str, top_k: int) -> list[dict[str, Any]]:
         query_vec = self.embedder.encode([question])[0]
         hits = self.vector_store.search(query_vec, top_k=top_k)
         return [self._normalize_hit(h, vector_score=float(h.get("score", 0.0))) for h in hits]
 
     def hybrid_search(self, question: str, top_k: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         # 1) 向量召回多取一些候选
-        vector_hits = self.vector_search(question, top_k=max(top_k * 3, 10))
+        candidate_k = self._candidate_top_k(top_k) if self.reranker.enabled else top_k * 3
+        vector_hits = self._vector_candidates(question, top_k=max(candidate_k, 10))
 
         # 2) 关键词召回：从 Neo4j chunk 文本中找候选
         keywords = tokenize(question)[:8]
-        keyword_hits = self.graph_store.search_chunks_by_keywords(keywords, limit=max(top_k * 3, 10))
+        keyword_hits = self.graph_store.search_chunks_by_keywords(keywords, limit=max(candidate_k, 10))
         keyword_hits = [self._normalize_hit(h, keyword_score=float(h.get("keyword_score", 0.0))) for h in keyword_hits]
 
         # 3) 合并候选
@@ -84,13 +100,17 @@ class HybridRetriever:
             h["score"] = h["final_score"]
 
         candidates.sort(key=lambda x: x.get("final_score", 0.0), reverse=True)
-        final_hits = candidates[:top_k]
+        final_hits = candidates[:top_k] if not self.reranker.enabled else self.reranker.rerank(question, candidates, top_k=top_k)
         final_chunk_ids = {h.get("chunk_id") for h in final_hits}
         filtered_graph_context = [
             item for item in graph_context
             if item.get("chunk_id") in final_chunk_ids
         ]
         return final_hits, filtered_graph_context
+
+    def _candidate_top_k(self, top_k: int) -> int:
+        multiplier = max(int(self.settings.rerank_top_k_multiplier or 1), 1)
+        return max(top_k * multiplier, top_k)
 
     @staticmethod
     def _normalize_hit(
@@ -105,6 +125,7 @@ class HybridRetriever:
         item["keyword_score"] = max(float(item.get("keyword_score", 0.0)), keyword_score)
         item["graph_score"] = max(float(item.get("graph_score", 0.0)), graph_score)
         item["final_score"] = float(item.get("final_score", item.get("score", 0.0)))
+        item.setdefault("rerank_score", 0.0)
         item.setdefault("document_id", "")
         item.setdefault("filename", "")
         item.setdefault("text", "")

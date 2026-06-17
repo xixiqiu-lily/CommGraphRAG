@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     hybrid_keyword_weight: float = 0.25
     hybrid_graph_weight: float = 0.15
 
+    # Rerank 精排配置。默认关闭，保持原始检索排序。
+    rerank_provider: str = "none"
+    rerank_model: str = ""
+    rerank_top_k_multiplier: int = 3
+    rerank_weight: float = 0.5
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     def ensure_dirs(self) -> None:

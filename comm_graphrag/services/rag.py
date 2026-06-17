@@ -126,7 +126,8 @@ class RAGService:
                 f"score={float(h.get('score', 0.0)):.4f} "
                 f"vector={float(h.get('vector_score', 0.0)):.4f} "
                 f"keyword={float(h.get('keyword_score', 0.0)):.4f} "
-                f"graph={float(h.get('graph_score', 0.0)):.4f}\n{h.get('text')}"
+                f"graph={float(h.get('graph_score', 0.0)):.4f} "
+                f"rerank={float(h.get('rerank_score', 0.0)):.4f}\n{h.get('text')}"
             )
 
         graph_part = []

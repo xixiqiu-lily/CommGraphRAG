@@ -33,6 +33,8 @@ class SourceChunk(BaseModel):
     keyword_score: float = 0.0
     graph_score: float = 0.0
     final_score: float = 0.0
+    rerank_score: float = 0.0
+    base_score_norm: float = 0.0
 
 
 class Citation(BaseModel):
@@ -126,6 +128,30 @@ class EvalRow(BaseModel):
     graph_graph_context_count: int = 0
     hybrid_graph_context_count: int = 0
     agent_graph_context_count: int = 0
+    vector_citation_count: int = 0
+    graph_citation_count: int = 0
+    hybrid_citation_count: int = 0
+    agent_citation_count: int = 0
+    vector_graph_path_count: int = 0
+    graph_graph_path_count: int = 0
+    hybrid_graph_path_count: int = 0
+    agent_graph_path_count: int = 0
+    vector_routed_mode: str | None = None
+    graph_routed_mode: str | None = None
+    hybrid_routed_mode: str | None = None
+    agent_routed_mode: str | None = None
+    vector_empty_retrieval: bool = False
+    graph_empty_retrieval: bool = False
+    hybrid_empty_retrieval: bool = False
+    agent_empty_retrieval: bool = False
+    vector_avg_rerank_score: float = 0.0
+    graph_avg_rerank_score: float = 0.0
+    hybrid_avg_rerank_score: float = 0.0
+    agent_avg_rerank_score: float = 0.0
+    vector_avg_source_score: float = 0.0
+    graph_avg_source_score: float = 0.0
+    hybrid_avg_source_score: float = 0.0
+    agent_avg_source_score: float = 0.0
     vector_latency_ms: float = 0.0
     graph_latency_ms: float = 0.0
     hybrid_latency_ms: float = 0.0
@@ -149,4 +175,5 @@ class EvalResponse(BaseModel):
     graph_avg_final_score: float = 0.0
     hybrid_avg_final_score: float = 0.0
     agent_avg_final_score: float = 0.0
+    summary: dict[str, Any] = {}
     rows: list[dict[str, Any]]
