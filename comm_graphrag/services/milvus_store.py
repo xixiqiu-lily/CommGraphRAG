@@ -16,6 +16,16 @@ class MilvusStore:
         name = self.settings.milvus_collection
         if utility.has_collection(name):
             collection = Collection(name)
+            current_dim = self._get_embedding_dim(collection)
+            configured_dim = self.settings.embedding_dim
+            if current_dim is not None and current_dim != configured_dim:
+                raise RuntimeError(
+                    "Milvus collection embedding dimension mismatch: "
+                    f"collection '{name}' uses dim={current_dim}, "
+                    f"but EMBEDDING_DIM={configured_dim}. "
+                    "Set EMBEDDING_DIM to match the existing collection, or reset stores / "
+                    "delete the old collection and upload documents again."
+                )
             collection.load()
             return collection
 
@@ -35,6 +45,14 @@ class MilvusStore:
         )
         collection.load()
         return collection
+
+    @staticmethod
+    def _get_embedding_dim(collection: Collection) -> int | None:
+        for field in collection.schema.fields:
+            if field.name == "embedding":
+                dim = field.params.get("dim")
+                return int(dim) if dim is not None else None
+        return None
 
     def delete_document(self, document_id: str) -> None:
         # Milvus delete expression is useful for manual re-indexing. Normal duplicate upload is skipped in pipeline.

@@ -64,7 +64,7 @@ CommGraphRAG 是一个面向无线通信领域知识检索与跨文档问答的�
 | PDF 解析    | PyMuPDF / pypdf                                                |
 | 向量库       | Milvus                                                         |
 | 图数据库      | Neo4j                                                          |
-| Embedding | Hashing Embedding，支持替换为 BGE / Sentence-BERT / OpenAI Embedding |
+| Embedding | local-hashing / sentence-transformers / openai-compatible          |
 | LLM 接入    | OpenAI-compatible API                                          |
 | 前端页面      | HTML / JavaScript                                              |
 | 部署依赖      | Docker Compose                                                 |
@@ -156,7 +156,47 @@ ENABLE_LLM_RELATION_EXTRACTION=true
 
 如果不配置 `OPENAI_API_KEY`，系统仍可完成 PDF 上传、解析、分块、向量入库、图谱构建与检索，但问答会退化为检索上下文摘要，LLM 三元组抽取也会自动关闭。
 
-### 5.4 启动后端服务
+### 5.4 Embedding 配置
+
+系统通过 `EMBEDDING_PROVIDER` 选择向量生成方式，默认保留 `local-hashing` 作为本地兜底方案。
+
+| Provider | 适用场景 | 关键配置 |
+| --- | --- | --- |
+| `local-hashing` | 不依赖网络，适合快速启动、开发调试和离线 demo | `EMBEDDING_MODEL=local-hashing`，`EMBEDDING_DIM=384` |
+| `sentence-transformers` | 本地语义向量模型方案，适合需要更高语义检索质量的场景 | 例如 `EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5`，`EMBEDDING_DIM=512` |
+| `openai-compatible` | 外部 API 向量服务方案，适合接入 OpenAI / 豆包 / 通义等兼容 embeddings API 的服务 | `EMBEDDING_API_KEY`，`EMBEDDING_BASE_URL`，`EMBEDDING_MODEL`，`EMBEDDING_DIM` |
+
+本地默认配置：
+
+```env
+EMBEDDING_PROVIDER=local-hashing
+EMBEDDING_MODEL=local-hashing
+EMBEDDING_DIM=384
+EMBEDDING_BATCH_SIZE=32
+```
+
+本地语义模型示例：
+
+```env
+EMBEDDING_PROVIDER=sentence-transformers
+EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5
+EMBEDDING_DIM=512
+```
+
+外部 API 示例：
+
+```env
+EMBEDDING_PROVIDER=openai-compatible
+EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_DIM=1536
+EMBEDDING_BATCH_SIZE=32
+EMBEDDING_API_KEY=your-embedding-api-key
+EMBEDDING_BASE_URL=https://api.openai.com/v1
+```
+
+`EMBEDDING_DIM` 必须与已存在的 Milvus collection 向量维度一致。切换 provider 或模型导致维度变化时，请保持 `EMBEDDING_DIM` 与已有 collection 一致，或执行 `python scripts/reset_stores.py` / 删除旧 collection 后重新上传文档。
+
+### 5.5 启动后端服务
 
 ```bash
 uvicorn comm_graphrag.main:app --reload --host 0.0.0.0 --port 8000
@@ -223,13 +263,25 @@ POST /api/qa/ask
 ```text
 mode = graph   使用 GraphRAG
 mode = vector  使用纯向量 RAG
+mode = hybrid  使用向量、关键词和图谱加权召回
+mode = agent   使用 LangGraph Agentic RAG 工作流
+mode = auto    等同 agent，由 QueryRouter 自动规划检索工具
 ```
+
+`agent/auto` 模式会进入 `AgentGraphService` 的 LangGraph `StateGraph`：先由
+`route_query_node` 调用 `QueryRouter` 判断 `routed_mode`，再由 `retrieve_node`
+按路由结果复用现有 `RAGService` 工具（`vector_search_tool`、
+`hybrid_search_tool`、`graph_search_tool`、`graph_path_search_tool`），随后拼接
+上下文、调用 `LLMClient.answer` 生成答案，并在 `trace` 中记录每个节点和工具调用。
 
 ### 6.3 对比问答
 
 ```text
 POST /api/qa/compare
 ```
+
+该接口会同时返回 `vector`、`graph`、`hybrid` 和 `agent` 四种结果，其中
+`agent` 使用 LangGraph Agentic RAG 工作流。
 
 ### 6.4 图谱快照
 
@@ -345,8 +397,8 @@ Vector RAG 各项评分、GraphRAG 各项评分、人工评分栏位、两种方
 
 ## 10. 项目限制与后续优化
 
-1. **Embedding 模型较轻量**
-   当前默认使用 hashing embedding，适合本地演示和快速部署。后续可替换为 BGE、Sentence-BERT、OpenAI Embedding 或火山 Embedding，以提升语义召回质量。
+1. **Embedding 配置影响检索质量**
+   默认 `local-hashing` 适合本地演示和快速部署。生产或高质量语义检索场景建议按部署条件切换到 `sentence-transformers` 或 `openai-compatible`，并确保 `EMBEDDING_DIM` 与 Milvus collection 维度一致。
 
 2. **图谱关系抽取仍可增强**
    当前使用规则 + LLM 的方式抽取实体关系。对于“方法—输入—输出—适用场景—优化目标”等细粒度关系，仍可设计更严格的三元组抽取模板。

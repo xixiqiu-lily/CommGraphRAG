@@ -14,7 +14,7 @@ class RouteDecision:
 class QueryRouter:
     """轻量级 Query Planner。
 
-    先用规则实现，优点是稳定、可解释、面试容易讲。
+    先用规则实现，优点是稳定、可解释、便于调试。
     后续如果要上 LangGraph/ReAct，可以把这个 decision 作为初始路由节点。
     """
 

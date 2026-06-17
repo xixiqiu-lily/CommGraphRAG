@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     enable_llm_relation_extraction: bool = True
     max_llm_relation_chunks: int = 20
 
-    # Hybrid Retrieval 权重。先用简单分数融合，面试时更容易讲清楚。
+    # Hybrid Retrieval 权重。先使用简单分数融合，便于调试和复现。
     hybrid_vector_weight: float = 0.60
     hybrid_keyword_weight: float = 0.25
     hybrid_graph_weight: float = 0.15
