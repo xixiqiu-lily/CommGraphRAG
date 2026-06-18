@@ -36,3 +36,4 @@ data/uploads/
 
 # Parsed runtime files
 data/parsed/
+*.swp

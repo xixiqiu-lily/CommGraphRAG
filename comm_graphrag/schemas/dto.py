@@ -13,6 +13,25 @@ class UploadResponse(BaseModel):
     llm_triples: int = 0
 
 
+class TaskCreateResponse(BaseModel):
+    task_id: str
+    filename: str
+    status: str
+    message: str
+
+
+class TaskStatusResponse(BaseModel):
+    task_id: str
+    filename: str
+    status: str
+    stage: str = ""
+    message: str = ""
+    result: dict | None = None
+    error: str = ""
+    created_at: str = ""
+    updated_at: str = ""
+
+
 AskMode = Literal["vector", "graph", "hybrid", "agent", "auto"]
 
 

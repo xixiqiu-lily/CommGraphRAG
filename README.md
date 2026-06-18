@@ -263,7 +263,30 @@ POST /api/documents/upload
 }
 ```
 
-### 6.2 GraphRAG / Vector RAG 问答
+### 6.2 异步文档入库接口
+
+同步接口适合小文件和调试。较大 PDF 可使用异步接口，上传后立即返回 `task_id`，后台继续执行解析、向量入库和图谱写入。
+
+```text
+POST /api/documents/upload_async
+GET /api/documents/tasks/{task_id}
+GET /api/documents/tasks?limit=20
+```
+
+异步上传返回示例：
+
+```json
+{
+  "task_id": "task_uuid",
+  "filename": "xxx.pdf",
+  "status": "pending",
+  "message": "任务已创建，后台入库中"
+}
+```
+
+当前任务状态保存在进程内存中，服务重启后会丢失。生产环境可替换为 Redis / Celery / 数据库任务表，本项目默认不引入额外依赖。
+
+### 6.3 GraphRAG / Vector RAG 问答
 
 ```text
 POST /api/qa/ask
@@ -295,7 +318,7 @@ mode = auto    等同 agent，由 QueryRouter 自动规划检索工具
 `hybrid_search_tool`、`graph_search_tool`、`graph_path_search_tool`），随后拼接
 上下文、调用 `LLMClient.answer` 生成答案，并在 `trace` 中记录每个节点和工具调用。
 
-### 6.3 对比问答
+### 6.4 对比问答
 
 ```text
 POST /api/qa/compare
@@ -304,13 +327,13 @@ POST /api/qa/compare
 该接口会同时返回 `vector`、`graph`、`hybrid` 和 `agent` 四种结果，其中
 `agent` 使用 LangGraph Agentic RAG 工作流。
 
-### 6.4 图谱快照
+### 6.5 图谱快照
 
 ```text
 GET /api/graph/snapshot?limit=180
 ```
 
-### 6.5 评测接口
+### 6.6 评测接口
 
 ```text
 GET /api/evaluation/questions
