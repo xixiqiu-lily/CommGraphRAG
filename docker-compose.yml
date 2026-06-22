@@ -56,9 +56,19 @@ services:
       - neo4j_data:/data
       - neo4j_logs:/logs
 
+  redis:
+    image: redis:7-alpine
+    container_name: comm-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
 volumes:
   etcd_data:
   minio_data:
   milvus_data:
   neo4j_data:
   neo4j_logs:
+  redis_data:

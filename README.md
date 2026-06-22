@@ -21,6 +21,7 @@ CommGraphRAG 是一个面向无线通信领域知识检索与跨文档问答的�
   → Milvus：向量存储与相似度检索
   → 规则 + LLM：通信实体与关系三元组抽取
   → Neo4j：知识图谱写入与邻居扩展
+  → Redis：短期会话 Memory 与异步上传任务状态
   → GraphRAG：向量召回 + 图谱关系扩展 + LLM 生成答案
   → Vector RAG：纯向量检索基线
   → 评测：跨文档通信问答测试集 + 自动评分 + CSV 报告
@@ -64,6 +65,7 @@ CommGraphRAG 是一个面向无线通信领域知识检索与跨文档问答的�
 | PDF 解析    | PyMuPDF / pypdf                                                |
 | 向量库       | Milvus                                                         |
 | 图数据库      | Neo4j                                                          |
+| 会话/任务状态   | Redis                                                          |
 | Embedding | local-hashing / sentence-transformers / openai-compatible          |
 | LLM 接入    | OpenAI-compatible API                                          |
 | 前端页面      | HTML / JavaScript                                              |
@@ -92,6 +94,9 @@ CommGraphRAG/
 │   │   ├── graph_store.py
 │   │   ├── rag.py
 │   │   ├── llm_client.py
+│   │   ├── redis_client.py
+│   │   ├── conversation_memory.py
+│   │   ├── task_manager.py
 │   │   ├── pipeline.py
 │   │   └── evaluator.py
 │   └── static/
@@ -114,16 +119,17 @@ CommGraphRAG/
 
 ## 5. 启动步骤
 
-### 5.1 启动 Milvus 与 Neo4j
+### 5.1 启动 Redis、Milvus 与 Neo4j
 
 ```bash
-docker compose up -d etcd minio milvus neo4j
+docker compose up -d redis etcd minio milvus neo4j
 docker ps
 ```
 
 正常情况下应看到：
 
 ```text
+comm-redis
 comm-etcd
 comm-minio
 comm-milvus
@@ -152,6 +158,18 @@ OPENAI_API_KEY=your-api-key
 OPENAI_BASE_URL=https://your-openai-compatible-endpoint/v1
 CHAT_MODEL=your-chat-model
 ENABLE_LLM_RELATION_EXTRACTION=true
+```
+
+Redis 与管理接口安全配置：
+
+```env
+REDIS_URL=redis://localhost:6379/0
+MEMORY_ENABLED=true
+MEMORY_MAX_TURNS=3
+MEMORY_TTL_SECONDS=86400
+TASK_STATUS_TTL_SECONDS=604800
+ENABLE_API_KEY_AUTH=false
+API_KEY=change-me
 ```
 
 如果不配置 `OPENAI_API_KEY`，系统仍可完成 PDF 上传、解析、分块、向量入库、图谱构建与检索，但问答会退化为检索上下文摘要，LLM 三元组抽取也会自动关闭。
@@ -284,7 +302,13 @@ GET /api/documents/tasks?limit=20
 }
 ```
 
-当前任务状态保存在进程内存中，服务重启后会丢失。生产环境可替换为 Redis / Celery / 数据库任务表，本项目默认不引入额外依赖。
+异步上传任务状态保存在 Redis 中，key 格式为：
+
+```text
+task:upload:{task_id}
+```
+
+任务列表通过 Redis ZSET 索引 `task:upload:index` 查询最近任务。任务字段包括 `task_id`、`filename`、`status`、`stage`、`progress`、`document_id`、`error`、`created_at`、`updated_at` 等，默认 TTL 为 `TASK_STATUS_TTL_SECONDS=604800`。本项目继续使用 FastAPI `BackgroundTasks` 执行后台入库，不引入 Celery/RQ。
 
 ### 6.3 GraphRAG / Vector RAG 问答
 
@@ -298,7 +322,9 @@ POST /api/qa/ask
 {
   "question": "SINR、干扰和资源分配目标函数之间是什么关系？",
   "mode": "graph",
-  "top_k": 5
+  "top_k": 5,
+  "session_id": "demo-session-001",
+  "use_memory": true
 }
 ```
 
@@ -317,6 +343,14 @@ mode = auto    等同 agent，由 QueryRouter 自动规划检索工具
 按路由结果复用现有 `RAGService` 工具（`vector_search_tool`、
 `hybrid_search_tool`、`graph_search_tool`、`graph_path_search_tool`），随后拼接
 上下文、调用 `LLMClient.answer` 生成答案，并在 `trace` 中记录每个节点和工具调用。
+
+问答接口支持 Redis Session Memory。当前 Memory 是 session-level short-term memory，用于保留同一 `session_id` 下最近几轮用户问题和助手回答。Memory key 格式为：
+
+```text
+memory:session:{session_id}
+```
+
+每条消息只保存 `role`、`content`、`timestamp`，只记录用户问题和最终回答文本，不写入 PDF 原文、检索 chunk、Milvus 检索上下文或 Neo4j 图谱上下文。系统默认保留最近 `MEMORY_MAX_TURNS=3` 轮，并在 LLM Prompt 上下文中追加清晰分隔的“历史对话”区块。当前 Memory 主要参与 Prompt 构造，不直接参与 Milvus 向量检索；后续可扩展 Query Rewrite，使历史对话参与检索 query 改写。如果请求不传 `session_id`，后端会自动生成并在响应中返回；如果 Redis 暂不可用，基础问答会继续执行，响应中的 `memory_used=false`。
 
 ### 6.4 对比问答
 
@@ -338,6 +372,42 @@ GET /api/graph/snapshot?limit=180
 ```text
 GET /api/evaluation/questions
 POST /api/evaluation/run?limit=30&top_k=5
+```
+
+### 6.7 API Key Auth
+
+默认 `ENABLE_API_KEY_AUTH=false`，便于本地调试。开启后，文档上传、异步上传和评测接口需要请求头：
+
+```text
+X-API-Key: your-api-key
+```
+
+问答接口默认不保护，便于前端和 curl 测试；健康检查接口不受影响。
+
+上传示例：
+
+```bash
+curl -X POST "http://localhost:8000/api/documents/upload" \
+  -H "X-API-Key: change-me" \
+  -F "file=@/path/to/demo.pdf"
+```
+
+多轮问答示例：
+
+```bash
+curl -X POST "http://localhost:8000/api/qa/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"SINR是什么？","mode":"agent","top_k":5,"session_id":"demo-session-001","use_memory":true}'
+
+curl -X POST "http://localhost:8000/api/qa/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"它和QoS有什么关系？","mode":"agent","top_k":5,"session_id":"demo-session-001","use_memory":true}'
+```
+
+异步任务查询示例：
+
+```bash
+curl "http://localhost:8000/api/documents/tasks/{task_id}"
 ```
 
 ---

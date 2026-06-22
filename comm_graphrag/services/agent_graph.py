@@ -12,6 +12,7 @@ class AgentGraphState(TypedDict, total=False):
     question: str
     mode: str
     top_k: int
+    conversation_history: list[dict]
     start_time: float
     routed_mode: str
     sources: list[dict]
@@ -35,7 +36,7 @@ class AgentGraphService:
         self.rag = rag_service or RAGService()
         self.graph = self._build_graph()
 
-    def ask(self, question: str, mode: str = "agent", top_k: int = 5) -> dict:
+    def ask(self, question: str, mode: str = "agent", top_k: int = 5, conversation_history: list[dict] | None = None) -> dict:
         if mode not in {"agent", "auto"}:
             raise ValueError(f"AgentGraphService only supports agent/auto mode, got: {mode}")
 
@@ -43,6 +44,7 @@ class AgentGraphService:
             "question": question,
             "mode": mode,
             "top_k": top_k,
+            "conversation_history": conversation_history or [],
             "start_time": time.perf_counter(),
             "trace": [
                 {
@@ -165,6 +167,7 @@ class AgentGraphService:
             state.get("sources", []),
             state.get("graph_context", []),
             state.get("graph_paths", []),
+            conversation_history=state.get("conversation_history", []),
         )
         return {
             "context": context,

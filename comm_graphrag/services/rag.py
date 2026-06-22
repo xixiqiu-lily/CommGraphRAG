@@ -22,7 +22,7 @@ class RAGService:
         self.extractor = CommunicationEntityExtractor()
         self.retriever = HybridRetriever(self.embedder, self.vector_store, self.graph_store)
 
-    def ask(self, question: str, mode: str = "agent", top_k: int = 5) -> dict:
+    def ask(self, question: str, mode: str = "agent", top_k: int = 5, conversation_history: list[dict] | None = None) -> dict:
         start = time.perf_counter()
         trace: list[dict[str, Any]] = []
 
@@ -69,7 +69,7 @@ class RAGService:
         else:
             raise ValueError(f"Unsupported mode: {mode}")
 
-        context = self._build_context(hits, graph_context, graph_paths)
+        context = self._build_context(hits, graph_context, graph_paths, conversation_history=conversation_history)
         answer = self.llm.answer(question, context)
         trace.append({"step": "tool_call", "detail": "answer_generate_tool", "meta": {"context_chars": len(context)}})
 
@@ -118,7 +118,12 @@ class RAGService:
         return citations
 
     @staticmethod
-    def _build_context(hits: list[dict], graph_context: list[dict], graph_paths: list[dict] | None = None) -> str:
+    def _build_context(
+        hits: list[dict],
+        graph_context: list[dict],
+        graph_paths: list[dict] | None = None,
+        conversation_history: list[dict] | None = None,
+    ) -> str:
         vector_part = []
         for i, h in enumerate(hits, start=1):
             vector_part.append(
@@ -145,11 +150,26 @@ class RAGService:
             if p.get("path_text"):
                 path_part.append(p["path_text"])
 
+        memory_part = RAGService._build_memory_context(conversation_history or [])
+
         return "\n\n".join([
+            memory_part,
             "# Retrieved document chunks with citation ids",
             "\n\n".join(vector_part) if vector_part else "No vector retrieval chunks.",
             "# One-hop graph evidence",
             "\n".join(sorted(set(graph_part))) if graph_part else "No one-hop graph evidence.",
             "# Multi-hop graph paths",
             "\n".join(sorted(set(path_part))) if path_part else "No multi-hop graph paths.",
-        ])
+        ]).strip()
+
+    @staticmethod
+    def _build_memory_context(conversation_history: list[dict]) -> str:
+        if not conversation_history:
+            return ""
+        lines = ["# 历史对话"]
+        for message in conversation_history:
+            role = "用户" if message.get("role") == "user" else "助手"
+            content = str(message.get("content", "")).strip()
+            if content:
+                lines.append(f"{role}：{content}")
+        return "\n".join(lines)

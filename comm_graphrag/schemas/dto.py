@@ -25,6 +25,8 @@ class TaskStatusResponse(BaseModel):
     filename: str
     status: str
     stage: str = ""
+    progress: float = 0.0
+    document_id: str = ""
     message: str = ""
     result: dict | None = None
     error: str = ""
@@ -40,6 +42,8 @@ class AskRequest(BaseModel):
     # vector: 只走 Milvus；graph: Milvus + Neo4j；hybrid: vector + keyword + graph 加权；agent/auto: 先路由再选工具。
     mode: AskMode = "agent"
     top_k: int = Field(default=5, ge=1, le=20)
+    session_id: str | None = None
+    use_memory: bool = True
 
 
 class SourceChunk(BaseModel):
@@ -81,6 +85,9 @@ class AskResponse(BaseModel):
     graph_paths: list[dict] = []
     trace: list[TraceEvent] = []
     latency_ms: float = 0.0
+    session_id: str | None = None
+    memory_used: bool = False
+    memory_turns: int = 0
 
 
 class CompareRequest(BaseModel):

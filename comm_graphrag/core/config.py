@@ -8,6 +8,14 @@ class Settings(BaseSettings):
     upload_dir: str = "data/uploads"
     parsed_dir: str = "data/parsed"
 
+    redis_url: str = "redis://localhost:6379/0"
+    memory_enabled: bool = True
+    memory_max_turns: int = 6
+    memory_ttl_seconds: int = 86400
+    task_status_ttl_seconds: int = 604800
+    enable_api_key_auth: bool = False
+    api_key: str = "change-me"
+
     milvus_host: str = "localhost"
     milvus_port: int = 19530
     milvus_collection: str = "comm_chunks"
